@@ -102,12 +102,36 @@ func (c *Client) DNS(ctx context.Context, domain string) (*DNSState, error) {
 
 // SetDNS replaces the whole set: send every record the name should have.
 func (c *Client) SetDNS(ctx context.Context, domain string, set DNS) (*DNSState, error) {
-	if set.Records == nil {
-		set.Records = []Record{}
+	records := make([]Record, len(set.Records))
+	for i, record := range set.Records {
+		record.ID = ""
+		records[i] = record
 	}
+	set.Records = records
 	state := new(DNSState)
 
 	return state, c.put(ctx, path(domain, "/dns"), set, state)
+}
+
+// AddRecord adds one record and leaves the others as they are, such as the TXT record a certificate needs. The same
+// record sent again is not added twice. The answer carries its ID.
+func (c *Client) AddRecord(ctx context.Context, domain string, record Record) (*Record, error) {
+	record.ID = ""
+	var added struct {
+		Record *Record `json:"record"`
+	}
+	if _, err := c.call(ctx, "POST", path(domain, "/dns/records"), nil, record, &added, callTimeout); err != nil {
+		return nil, err
+	}
+
+	return added.Record, nil
+}
+
+// RemoveRecord removes one record by its ID. The last record of a set cannot be removed on its own.
+func (c *Client) RemoveRecord(ctx context.Context, domain, id string) error {
+	_, err := c.call(ctx, "DELETE", path(domain, "/dns/records/"+url.PathEscape(id)), nil, nil, nil, callTimeout)
+
+	return err
 }
 
 // Contact returns the owner's details as you last sent them.

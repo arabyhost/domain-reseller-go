@@ -69,6 +69,8 @@ type Contact struct {
 
 // Record is a DNS record. Types: A, AAAA, CNAME, MX and TXT. Host is "@" for the name itself.
 type Record struct {
+	// ID comes with every record the API returns, for RemoveRecord. It is never sent.
+	ID       string `json:"id,omitempty"`
 	Type     string `json:"type"`
 	Host     string `json:"host"`
 	Value    string `json:"value"`

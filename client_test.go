@@ -147,6 +147,33 @@ func TestSettings(t *testing.T) {
 	equal(t, "/domains?page=1&per_page=100&status=active", (*calls)[4].uri)
 }
 
+func TestOneRecord(t *testing.T) {
+	client, calls := serve(t,
+		`{"data":{"domain":"example.com","record":{"id":"01KD4X9Q7M3R5T8V0W2Y4Z6B8C","type":"TXT","host":"_acme-challenge","value":"abc"}}}`,
+		`{"data":{"domain":"example.com","removed":"01KD4X9Q7M3R5T8V0W2Y4Z6B8C"}}`,
+		`{"data":{"domain":"example.com","active":true,"records":[],"forward":null,"nameservers":[]}}`,
+	)
+	ctx := context.Background()
+	record, err := client.AddRecord(ctx, "example.com", Record{ID: "never sent", Type: "TXT", Host: "_acme-challenge", Value: "abc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, "01KD4X9Q7M3R5T8V0W2Y4Z6B8C", record.ID)
+	equal(t, "/domains/example.com/dns/records", (*calls)[0].uri)
+	equal(t, `{"type":"TXT","host":"_acme-challenge","value":"abc"}`, (*calls)[0].body)
+	if err := client.RemoveRecord(ctx, "example.com", record.ID); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, "DELETE", (*calls)[1].method)
+	equal(t, "/domains/example.com/dns/records/01KD4X9Q7M3R5T8V0W2Y4Z6B8C", (*calls)[1].uri)
+	read := []Record{*record}
+	if _, err := client.SetDNS(ctx, "example.com", DNS{Records: read}); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, `{"records":[{"type":"TXT","host":"_acme-challenge","value":"abc"}],"forward":null}`, (*calls)[2].body)
+	equal(t, "01KD4X9Q7M3R5T8V0W2Y4Z6B8C", read[0].ID)
+}
+
 func TestAKeyOfAnotherKindIsRefused(t *testing.T) {
 	if _, err := New("ah_other"); err == nil {
 		t.Error("it was accepted")

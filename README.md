@@ -43,7 +43,7 @@ The contact is the owner of the name: your customer, not you. `RequestID` is you
 
 When the registry has not answered yet, `placed.Pending()` is true: follow the order with `client.Order`, and do not buy the name again meanwhile.
 
-The rest: `Account`, `Prices`, `Transfer`, `Renew`, `Domains`, `Domain`, `SetNameservers`, `DNS`, `SetDNS`, `Contact`, `SetContact`, `SetPrivacy`, `Lock`, `AuthCode`, `Orders`, `Order` and `SetDefaults`. They are described on [pkg.go.dev](https://pkg.go.dev/github.com/arabyhost/domain-reseller-go) and in the [API documentation](https://arabyhost.com/en/domain-reseller/docs/).
+The rest: `Account`, `Prices`, `Transfer`, `Renew`, `Domains`, `Domain`, `SetNameservers`, `DNS`, `SetDNS`, `AddRecord`, `RemoveRecord`, `Contact`, `SetContact`, `SetPrivacy`, `Lock`, `AuthCode`, `Orders`, `Order` and `SetDefaults`. They are described on [pkg.go.dev](https://pkg.go.dev/github.com/arabyhost/domain-reseller-go) and in the [API documentation](https://arabyhost.com/en/domain-reseller/docs/).
 
 ## Errors
 
